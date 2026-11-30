@@ -17,7 +17,8 @@ GITHUB_BRANCH = "main"
 GITHUB_UPLOAD_FOLDER = "NotPlaned"
 SCHEDULE_FOLDER_URL = f"https://api.github.com/repos/{GITHUB_USERNAME}/{GITHUB_REPOSITORY}/contents/{GITHUB_UPLOAD_FOLDER}"
 
-TOLERANCE = 1800  # 30 minut
+EARLY = 120          # max. 2 minuty předem
+LATE_LIMIT = 6 * 3600  # když se Action zpozdí, publikuj ještě do 6 hodin
 
 API_BASE = f"https://api.github.com/repos/{GITHUB_USERNAME}/{GITHUB_REPOSITORY}/contents/{GITHUB_UPLOAD_FOLDER}"
 CDN_BASE = f"https://cdn.jsdelivr.net/gh/{GITHUB_USERNAME}/{GITHUB_REPOSITORY}@{GITHUB_BRANCH}/{GITHUB_UPLOAD_FOLDER}/"
@@ -99,7 +100,7 @@ def rename_to_error(filename):
 def publish_to_ig(image_url, caption="#MrJoke"):
     print(f"\n➡️ Posílám na IG: {image_url}")
     r = requests.post(
-        f"https://graph.facebook.com/v21.0/{INSTAGRAM_ID}/media",
+        f"https://graph.facebook.com/v24.0/{INSTAGRAM_ID}/media",
         data={"image_url": image_url, "caption": caption, "access_token": ACCESS_TOKEN}
     )
     container = r.json()
@@ -109,7 +110,7 @@ def publish_to_ig(image_url, caption="#MrJoke"):
 
     c_id = container["id"]
     r2 = requests.post(
-        f"https://graph.facebook.com/v21.0/{INSTAGRAM_ID}/media_publish",
+        f"https://graph.facebook.com/v24.0/{INSTAGRAM_ID}/media_publish",
         data={"creation_id": c_id, "access_token": ACCESS_TOKEN}
     )
     publish = r2.json()
@@ -142,12 +143,12 @@ def main():
             print("[⚠️] JSON chybně vyplněn.")
             continue
 
-        if not (publish_time - TOLERANCE <= now <= publish_time + TOLERANCE):
+        if not (publish_time - EARLY <= now <= publish_time + LATE_LIMIT):
             print(f"⏳ Ještě není čas na publikaci ({publish_time - now} s zbývá)")
             continue
 
         image_url = f"{CDN_BASE}{quote(filename)}"
-        post_id = publish_to_ig(image_url)
+        post_id = publish_to_ig(image_url, data.get("caption") or "#MrJoke")
 
         if post_id:
             print(f"🎉 Publikováno! Post ID: {post_id}")
