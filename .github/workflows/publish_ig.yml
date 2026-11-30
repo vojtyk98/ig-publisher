@@ -2,7 +2,7 @@ name: Publikace IG
 
 on:
   schedule:
-    - cron: '*/10 9-18 * * *'   # každých 10 min mezi 9:00 a 18:59 UTC (10-20 h v ČR)
+    - cron: '*/10 * * * *'   # každých 10 minut, celý den
   workflow_dispatch:
 
 jobs:
