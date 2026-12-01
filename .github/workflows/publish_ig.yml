@@ -5,9 +5,14 @@ on:
     - cron: '7,17,27,37,47,57 * * * *'   # každých 10 minut mimo kulaté minuty (GitHub je pak méně vynechává)
   workflow_dispatch:
 
+concurrency:
+  group: ig-publish
+  cancel-in-progress: false
+
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
